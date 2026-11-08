@@ -1,0 +1,27 @@
+name: Run Python Script
+
+on:
+  workflow_dispatch: # อนุญาตให้กดปุ่ม Start รันด้วยมือผ่านหน้าเว็บ
+
+jobs:
+  run-python:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. ดึงโค้ดของคุณลงมาที่เซิร์ฟเวอร์
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      # 2. ติดตั้ง Python
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      # 3. ติดตั้งไลบรารีที่จำเป็น (เช่น requests หรือตัวอื่นๆ เพิ่มได้ตามบรรทัดด้านล่าง)
+      - name: Install dependencies
+        run: |
+          pip install requests
+
+      # 4. สั่งรันไฟล์ Python ของคุณ
+      - name: Run script
+        run: python test01.py
