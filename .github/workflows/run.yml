@@ -1,27 +1,37 @@
-name: Run Python Script
+name: Continuous Python Bot Relay
 
 on:
-  workflow_dispatch: # อนุญาตให้กดปุ่ม Start รันด้วยมือผ่านหน้าเว็บ
+  schedule:
+    # ตั้งค่าให้วิ่งมาตรวจเช็กทุกๆ 5 นาที (หรือปรับลดเป็น '*/1 * * * *' ถ้าต้องการเช็กทุก 1 นาที)
+    - cron: '*/5 * * * *'
+  workflow_dispatch: # ปุ่มกดสั่งรันด้วยมือผ่านหน้าเว็บ GitHub
 
 jobs:
-  run-python:
+  run-bot-relay:
     runs-on: ubuntu-latest
     steps:
-      # 1. ดึงโค้ดของคุณลงมาที่เซิร์ฟเวอร์
       - name: Checkout repository
         uses: actions/checkout@v3
 
-      # 2. ติดตั้ง Python
       - name: Set up Python
         uses: actions/setup-python@v4
         with:
           python-version: '3.10'
 
-      # 3. ติดตั้งไลบรารีที่จำเป็น (เช่น requests หรือตัวอื่นๆ เพิ่มได้ตามบรรทัดด้านล่าง)
       - name: Install dependencies
         run: |
+          # ติดตั้งไลบรารีที่จำเป็น (ถ้าโปรเจกต์คุณมีใช้ requests หรืออื่นๆ สามารถเพิ่มต่อท้ายได้เลย)
           pip install requests
 
-      # 4. สั่งรันไฟล์ Python ของคุณ
-      - name: Run script
-        run: python BotAI.py
+      - name: Check if bot is running and start if not
+        run: |
+          # เช็กว่าตอนนี้มีโปรเซส python bot.py กำลังรันค้างอยู่ไหม
+          if pgrep -f "BotAI.py" > /dev/null
+          then
+            echo "✅ สคริปต์ bot.py กำลังรันทำงานอยู่แล้ว ข้ามรอบนี้..."
+          else
+            echo "🚀 ตรวจไม่พบโปรเซสที่กำลังรัน กำลังเปิดสคริปต์ใหม่..."
+            # ใช้ nohup รันเบื้องหลังเพื่อให้มันรันต่อได้ในช่วงเวลานั้นๆ
+            nohup python BotAI.py > output.log 2>&1 &
+            echo "✨ เปิดสคริปต์ Python สำเร็จแล้ว!"
+          fi
