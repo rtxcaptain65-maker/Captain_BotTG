@@ -11,8 +11,8 @@ TG_receive_URL = f"https://api.telegram.org/bot{BOT_TOKEN}/getUpdates"
 TG_send_URL = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
 AI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
 TIME_URL = "https://timeapi.io/api/v1/time/current/zone?timezone=Asia%2FBangkok"
-listData = ["ram 8gb ddr4 bus3200", "ram 16gb ddr4 bus3200"]
 MODEL  = "gemini-3.5-flash-lite"
+filename = "data.json"
 HEADERS = {
     "Content-Type": "application/json",
     "Authorization": f"Bearer {GEMINI_KEY}"
@@ -55,6 +55,9 @@ def update_ai(system, user):
     return f"เกิดข้อผิดพลาดของ AI: {responseai.status_code} - {responseai.text}"
 
 while True:
+  with open(filename, "r", encoding="utf-8") as f:
+    listData = json.load(f)
+    
   params = {"offset": last_id, "timeout": 30}
   res = requests.get(TG_receive_URL, params=params).json()
   TimeData = update_time()
@@ -115,5 +118,8 @@ while True:
           print("AI ส่งข้อความเข้า Telegram สำเร็จแล้ว!")
         else:
           print(f"เกิดข้อผิดพลาด BOT: {response_BOT.status_code} - {response_BOT.text}")
+            
+    with open(filename, "w", encoding="utf-8") as f:
+      json.dump(my_list, f, ensure_ascii=False, indent=4)
 
         time.sleep(1)
