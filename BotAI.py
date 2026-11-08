@@ -33,6 +33,8 @@ def update_time():
     print(f"เกิดข้อผิดพลาด: {response.status_code}")
     return None
 
+TimeKill = update_time()
+
 def update_ai(system, user):
   messages = [
     {"role": "system", "content": system},
@@ -121,5 +123,8 @@ while True:
             
     with open(FILENAME, "w", encoding="utf-8") as f:
       json.dump(my_list, f, ensure_ascii=False, indent=4)
+
+    if (TimeData[0] - TimeKill[0]) = 4:
+      break
 
         time.sleep(1)
