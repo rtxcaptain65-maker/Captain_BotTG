@@ -24,4 +24,4 @@ jobs:
 
       # 4. สั่งรันไฟล์ Python ของคุณ
       - name: Run script
-        run: python test01.py
+        run: python BotAI.py
