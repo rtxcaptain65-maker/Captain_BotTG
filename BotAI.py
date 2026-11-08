@@ -5,14 +5,14 @@ import time
 BOT_TOKEN  = "9298164457:AAGFs-HVp5k15h4gYhZP1d3OHiVNz8NdT5k"
 GEMINI_KEY = "AQ.Ab8RN6LxlxQFsXfFnRP1GoKB6iE3ODA-1ARi9jmghLt0kP4jSA"
 CHAT_ID   = "9058958466"
-last_time = -1
+LAST_TIME = -1
 
 TG_receive_URL = f"https://api.telegram.org/bot{BOT_TOKEN}/getUpdates"
 TG_send_URL = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
 AI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
 TIME_URL = "https://timeapi.io/api/v1/time/current/zone?timezone=Asia%2FBangkok"
 MODEL  = "gemini-3.5-flash-lite"
-filename = "data.json"
+FILENAME = "data.json"
 HEADERS = {
     "Content-Type": "application/json",
     "Authorization": f"Bearer {GEMINI_KEY}"
@@ -55,7 +55,7 @@ def update_ai(system, user):
     return f"เกิดข้อผิดพลาดของ AI: {responseai.status_code} - {responseai.text}"
 
 while True:
-  with open(filename, "r", encoding="utf-8") as f:
+  with open(FILENAME, "r", encoding="utf-8") as f:
     listData = json.load(f)
     
   params = {"offset": last_id, "timeout": 30}
@@ -82,10 +82,10 @@ while True:
 นี่คือรายชื่อสินค้าที่ต้องไปหาราคาตอนนี้:
 {listData}"""
 
-  if 6 <= int(TimeData[0]) <= 18 and int(TimeData[1]) == 0 and last_time != int(TimeData[0]):
+  if 6 <= int(TimeData[0]) <= 18 and int(TimeData[1]) == 0 and LAST_TIME != int(TimeData[0]):
     answer = update_ai(system_prompt, user_prompt)
     requests.post(TG_send_URL,data={"chat_id": CHAT_ID, "text": f"นี่คือราคาของทั้งหมดในกระดานติดตามราคาสินค้า {answer}"})
-    last_time = TimeData[0]
+    LAST_TIME = TimeData[0]
 
   for update in res.get("result", []):
     last_id = update["update_id"] + 1
@@ -119,7 +119,7 @@ while True:
         else:
           print(f"เกิดข้อผิดพลาด BOT: {response_BOT.status_code} - {response_BOT.text}")
             
-    with open(filename, "w", encoding="utf-8") as f:
+    with open(FILENAME, "w", encoding="utf-8") as f:
       json.dump(my_list, f, ensure_ascii=False, indent=4)
 
         time.sleep(1)
