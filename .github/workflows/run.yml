@@ -1,37 +1,48 @@
-name: Continuous Python Bot Relay
+# .github/workflows/run.yml
+name: run-forever
 
 on:
+  workflow_dispatch:
   schedule:
-    # ตั้งค่าให้วิ่งมาตรวจเช็กทุกๆ 5 นาที (หรือปรับลดเป็น '*/1 * * * *' ถ้าต้องการเช็กทุก 1 นาที)
-    - cron: '*/5 * * * *'
-  workflow_dispatch: # ปุ่มกดสั่งรันด้วยมือผ่านหน้าเว็บ GitHub
+    - cron: "17 */6 * * *"   # ตัวช่วยกู้กรณีโซ่ขาด ลบได้
+
+concurrency:
+  group: run-forever
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write
 
 jobs:
-  run-bot-relay:
+  run:
     runs-on: ubuntu-latest
+    timeout-minutes: 355
+
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: "3.12"
+          cache: pip
 
-      - name: Install dependencies
+      - name: Install deps
         run: |
-          # ติดตั้งไลบรารีที่จำเป็น (ถ้าโปรเจกต์คุณมีใช้ requests หรืออื่นๆ สามารถเพิ่มต่อท้ายได้เลย)
-          pip install requests
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 
-      - name: Check if bot is running and start if not
+      - name: Run python (restart whenever it exits)
         run: |
-          # เช็กว่าตอนนี้มีโปรเซส python bot.py กำลังรันค้างอยู่ไหม
-          if pgrep -f "BotAI.py" > /dev/null
-          then
-            echo "✅ สคริปต์ bot.py กำลังรันทำงานอยู่แล้ว ข้ามรอบนี้..."
-          else
-            echo "🚀 ตรวจไม่พบโปรเซสที่กำลังรัน กำลังเปิดสคริปต์ใหม่..."
-            # ใช้ nohup รันเบื้องหลังเพื่อให้มันรันต่อได้ในช่วงเวลานั้นๆ
-            nohup python BotAI.py > output.log 2>&1 &
-            echo "✨ เปิดสคริปต์ Python สำเร็จแล้ว!"
-          fi
+          END=$(( $(date +%s) + 19800 ))
+          while true; do
+            LEFT=$(( END - $(date +%s) ))
+            [ "$LEFT" -le 30 ] && break
+            timeout --signal=TERM "$LEFT" python BotAI.py || echo "python exited: $?"
+            sleep 5
+          done
+
+      - name: Trigger next run
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run run.yml --repo "${{ github.repository }}" --ref "${{ github.ref_name }}"
