@@ -135,10 +135,10 @@ while True:
         else:
           print(f"เกิดข้อผิดพลาด BOT: {response_BOT.status_code} - {response_BOT.text}")
 
-        with open(FILENAME, "w", encoding="utf-8") as f:
-          json.dump(listData, f, ensure_ascii=False, indent=4)
+    with open(FILENAME, "w", encoding="utf-8") as f:
+        json.dump(listData, f, ensure_ascii=False, indent=4)
 
-        if (int(TimeData[0]) - int(TimeKill[0])) == 4:
-          break
+    if (int(TimeData[0]) - int(TimeKill[0])) == 4:
+        break
 
         time.sleep(1)
