@@ -36,7 +36,7 @@ jobs:
             LEFT=$(( END - $(date +%s) ))
             if [ "$LEFT" -le 30 ]; then break; fi
 
-            timeout --signal=TERM "$LEFT" python main.py || echo "python exited: $?"
+            timeout --signal=TERM "$LEFT" python BotAI.py || echo "python exited: $?"
 
             # บันทึก data.json กลับเข้า repo ถ้ามีการเปลี่ยนแปลง
             git add data.json
