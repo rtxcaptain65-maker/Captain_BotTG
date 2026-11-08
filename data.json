@@ -1,1 +1,9 @@
-["ram 8gb ddr4 bus3200", "ram 16gb ddr4 bus3200"]
+[
+    "ram 8gb ddr4 bus3200",
+    "ram 16gb ddr4 bus3200",
+    "gtx 1650ti 2gb",
+    "gtx 1050ti 2gb",
+    "cpu r5 5600g",
+    "cpu i5 12400f",
+    "rtx 3050ti 6gb"
+]
