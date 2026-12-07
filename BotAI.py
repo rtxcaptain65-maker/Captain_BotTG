@@ -164,14 +164,17 @@ while True:
           listData.append(addlist[1])
           update_chat(f"เพิ่มการติดตามราคาของ {addlist[1]} ลงในกระดานติดตามราคาสินค้าแล้ว")
         else:
-          update_chat(f"กรุณากรอกชื่อของด้วยครับ")
+          update_chat(f"กรุณากรอกชื่อสินค้าที่จะเพิ่มด้วยครับ")
       elif "/del" in user_prompt:
         dellist = user_prompt.split(".")
-        if dellist[1] in listData:
-          listData.remove(dellist[1])
-          update_chat(f"ลบการติดตามราคาของ {dellist[1]} ในกระดานติดตามราคาสินค้าแล้ว")
+        if 1 < len(dellist):
+          if dellist[1] in listData:
+            listData.remove(dellist[1])
+            update_chat(f"ลบการติดตามราคาของ {dellist[1]} ในกระดานติดตามราคาสินค้าแล้ว")
+          else:
+            update_chat(f"ไม่พบการติดตามราคาของ {dellist[1]} ในกระดานติดตามราคาสินค้า")
         else:
-          update_chat(f"ไม่พบการติดตามราคาของ {dellist[1]} ในกระดานติดตามราคาสินค้า")
+          update_chat(f"กรุณากรอกชื่อสินค้าที่จะลบด้วยครับ")
       elif user_prompt == "/list":
         update_chat(f"นี่คือของทั้งหมดในกระดานติดตามราคาสินค้า: \n" + " \n".join(listData))
       elif "/Ck" in user_prompt:
