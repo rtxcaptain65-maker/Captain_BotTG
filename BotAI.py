@@ -4,7 +4,7 @@ import gspread
 import requests
 import time
 
-# ตั้งค่าใน terminal ก่อนรัน เช่น (Windows)  set BOT_TOKEN=xxxx
+# ตั้งค่าเบื้องต้น
 BOT_TOKEN  = "ใส่บอทโทเคน"
 AI_KEY = "ใส่ API ของ AI"
 CHAT_ID   = "ใส่ CHAT ID"
@@ -152,6 +152,7 @@ while True:
       answer = update_ai(f"{system_prompt}{listData}", user_prompt)
       update_chat(answer)
       update_data("ระบบ", answer)
+      last_time = int(TimeData[0])
 
   for update in res.get("result", []):
     last_id = update["update_id"] + 1
